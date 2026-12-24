@@ -1,0 +1,6 @@
+record User { name: Text }
+
+fn main() uses args, console {
+    let users = emptyMap<Text, User>().put("1", User { name: "Ada" })
+    print(users.get(arg(0)).name)
+}

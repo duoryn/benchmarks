@@ -1,0 +1,49 @@
+fn main() uses console {
+    let n = 10
+    var first = filledList(n, 0)
+    for i in 0..n { first[i] = i }
+    var count = filledList(n, 0)
+    var perm = first
+    var most = 0
+    var sum = 0
+    var number = 0
+    var r = n
+    while true {
+        while r != 1 {
+            count[r - 1] = r
+            r -= 1
+        }
+        for i in 0..n { perm[i] = first[i] }
+        var flips = 0
+        var k = perm[0]
+        while k != 0 {
+            var lo = 0
+            var hi = k
+            while lo < hi {
+                let t = perm[lo]
+                perm[lo] = perm[hi]
+                perm[hi] = t
+                lo += 1
+                hi -= 1
+            }
+            flips += 1
+            k = perm[0]
+        }
+        if flips > most { most = flips }
+        if number % 2 == 0 { sum += flips } else { sum -= flips }
+        var more = true
+        while more {
+            if r == n {
+                print(sum)
+                print(most)
+                return
+            }
+            let zero = first[0]
+            for i in 0..r { first[i] = first[i + 1] }
+            first[r] = zero
+            count[r] -= 1
+            if count[r] > 0 { more = false } else { r += 1 }
+        }
+        number += 1
+    }
+}

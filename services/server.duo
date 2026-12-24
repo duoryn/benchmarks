@@ -1,0 +1,21 @@
+use http
+use web
+
+record Answer {
+    service: Text
+    q: Text
+    hits: Int
+    index: Text
+}
+
+fn handle(request: Request) -> Response uses net {
+    if request.path != "/search" { return Response { status: 404, body: "Not found" } }
+    let q = queryValue("q").getOr("")
+    responseHeader("x-service", "search")
+    return jsonResponse(200, toJson(Answer { service: "search", q: q, hits: q.chars().len, index: "main" }))
+}
+
+fn main() uses net, console, args {
+    print(listen(parseInt(arg(0))?)?)
+    serveHttp(handle, parseInt(arg(1))?)
+}

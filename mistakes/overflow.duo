@@ -1,0 +1,4 @@
+fn main() uses args, console {
+    let balance = parseInt(arg(0))?
+    print(balance + 1)
+}

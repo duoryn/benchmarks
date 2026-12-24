@@ -1,0 +1,24 @@
+fn main() {
+    var inside = 0
+    var cy = -1.5
+    for y in 0..600 {
+        var cx = -2.0
+        for x in 0..600 {
+            var zr = 0.0
+            var zi = 0.0
+            var k = 0
+            while k < 200 && zr * zr + zi * zi <= 4.0 {
+                let t = zr * zr - zi * zi + cx
+                zi = 2.0 * zr * zi + cy
+                zr = t
+                k += 1
+            }
+            if k == 200 {
+                inside += 1
+            }
+            cx += 0.005
+        }
+        cy += 0.005
+    }
+    print(inside)
+}

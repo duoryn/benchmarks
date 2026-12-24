@@ -1,0 +1,4 @@
+/target/
+zig-pkg/
+.zig-cache/
+__pycache__/

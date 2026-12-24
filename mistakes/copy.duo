@@ -1,0 +1,7 @@
+fn main() {
+    let prices = [10, 20, 30]
+    var reduced = prices
+    reduced[0] = 5
+    assert(reduced[0] == 5)
+    print(prices[0])
+}

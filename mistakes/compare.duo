@@ -1,0 +1,5 @@
+fn main() uses args, console {
+    var retries = 3
+    if arg(0) == "off" { retries == 0 }
+    print(retries)
+}

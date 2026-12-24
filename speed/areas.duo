@@ -1,0 +1,500 @@
+record Vec { x: Float, y: Float, z: Float }
+record Body { x: Float, y: Float, vx: Float, vy: Float, hits: Int }
+record Sale { id: Int, shop: Int, cents: Int, name: Text }
+record Place { cost: Int, at: Int }
+enum Token {
+    Number(value: Int)
+    Sign(code: Int)
+    End
+}
+enum Tree {
+    Leaf(value: Int)
+    Pair(left: Tree, right: Tree)
+}
+
+fn next(seed: Int) -> Int { return (seed * 1103515245 + 12345) % 2147483648 }
+
+fn tak(x: Int, y: Int, z: Int) -> Int {
+    if y >= x { return z }
+    return tak(tak(x - 1, y, z), tak(y - 1, z, x), tak(z - 1, x, y))
+}
+
+fn calls() -> Int { return tak(24, 16, 8) }
+
+fn matrix() -> Int {
+    let n = 160
+    var a = emptyList<List<Float>>()
+    var b = emptyList<List<Float>>()
+    for i in 0..n {
+        var row = emptyList<Float>()
+        var other = emptyList<Float>()
+        for j in 0..n {
+            row.push(toFloat(i * j % 7) + 0.5)
+            other.push(toFloat((i + j) % 5) - 1.5)
+        }
+        a.push(row)
+        b.push(other)
+    }
+    var c = filledList(n, filledList(n, 0.0))
+    for i in 0..n {
+        for j in 0..n {
+            var sum = 0.0
+            for k in 0..n { sum += a[i][k] * b[k][j] }
+            c[i][j] = sum
+        }
+    }
+    var trace = 0.0
+    for i in 0..n { trace += c[i][n - 1 - i] }
+    return trace.toInt()
+}
+
+fn particles() -> Int {
+    var all = emptyList<Body>()
+    for i in 0..1000 { all.push(Body { x: toFloat(i % 100), y: toFloat(i % 37), vx: toFloat(i % 11) - 5.0, vy: toFloat(i % 13) - 6.0, hits: 0 }) }
+    for step in 0..500 {
+        for i in 0..all.len {
+            all[i].x += all[i].vx * 0.01
+            all[i].y += all[i].vy * 0.01
+            if all[i].x < 0.0 || all[i].x > 100.0 {
+                all[i].vx = -all[i].vx
+                all[i].hits += 1
+            }
+            if all[i].y < 0.0 || all[i].y > 100.0 {
+                all[i].vy = -all[i].vy
+                all[i].hits += 1
+            }
+        }
+    }
+    return all.sum(b => b.hits)
+}
+
+fn plus(a: Vec, b: Vec) -> Vec { return Vec { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z } }
+fn times(a: Vec, k: Float) -> Vec { return Vec { x: a.x * k, y: a.y * k, z: a.z * k } }
+fn dot(a: Vec, b: Vec) -> Float { return a.x * b.x + a.y * b.y + a.z * b.z }
+
+fn vectors() -> Int {
+    var place = Vec { x: 1.0, y: 0.0, z: 0.5 }
+    var speed = Vec { x: 0.0, y: 1.0, z: 0.1 }
+    var sum = 0.0
+    for i in 0..500000 {
+        let pull = times(place, -1.0 / (0.1 + dot(place, place)))
+        speed = plus(speed, times(pull, 0.001))
+        place = plus(place, times(speed, 0.001))
+        sum += dot(speed, place)
+    }
+    return (sum * 1000.0).toInt()
+}
+
+fn grow() -> Int {
+    var items = emptyList<Int>()
+    for i in 0..2000000 { items.push(i % 1000) }
+    var sum = 0
+    for x in items { sum += x }
+    return sum
+}
+
+fn middle() -> Int {
+    var items = emptyList<Int>()
+    for i in 0..5000 { items.insert(items.len / 2, i) }
+    var sum = 0
+    while items.len > 0 {
+        sum = (sum * 31 + items[items.len / 2]) % 1000003
+        items.remove(items.len / 2)
+    }
+    return sum
+}
+
+fn life() -> Int {
+    let n = 128
+    var grid = emptyList<List<Int>>()
+    var seed = 5
+    for i in 0..n {
+        var row = emptyList<Int>()
+        for j in 0..n {
+            seed = next(seed)
+            row.push(if seed / 65536 % 3 == 0 { 1 } else { 0 })
+        }
+        grid.push(row)
+    }
+    for turn in 0..40 {
+        var after = emptyList<List<Int>>()
+        for i in 0..n {
+            var row = emptyList<Int>()
+            for j in 0..n {
+                var around = 0
+                for di in 0..3 {
+                    for dj in 0..3 {
+                        if di != 1 || dj != 1 { around += grid[(i + di + n - 1) % n][(j + dj + n - 1) % n] }
+                    }
+                }
+                row.push(if around == 3 || around == 2 && grid[i][j] == 1 { 1 } else { 0 })
+            }
+            after.push(row)
+        }
+        grid = after
+    }
+    return grid.sum(row => row.sum())
+}
+
+fn intMap() -> Int {
+    var counts = emptyMap<Int, Int>()
+    var seed = 1
+    for i in 0..500000 {
+        seed = next(seed)
+        counts.getOr(seed / 65536 % 50000, 0) += 1
+    }
+    var most = 0
+    for key in counts.keys() { most = max(most, counts[key] * 100000 + key) }
+    return most + counts.len
+}
+
+fn wordsText(count: Int) -> Text {
+    var seed = 7
+    var text = ""
+    for i in 0..count {
+        seed = next(seed)
+        text += "w" + intText(seed / 65536 % 5000) + " "
+    }
+    return text
+}
+
+fn textMap() -> Int {
+    let text = wordsText(200000)
+    var seen = emptyMap<Text, Int>()
+    for word in text.split(" ") { seen.getOr(word, 0) += 1 }
+    return seen["w42"] * 10000 + seen.len
+}
+
+fn building() -> Int {
+    var text = ""
+    for i in 0..300000 {
+        text += "k"
+        text += intText(i)
+        text += if i % 2 == 0 { "," } else { ";" }
+    }
+    return text.len
+}
+
+fn searching() -> Int {
+    let text = wordsText(150000)
+    var at = 0
+    var found = 0
+    while at < text.len {
+        at = text.indexOf("w42 ", at)
+        if at < text.len {
+            found += at % 7 + 1
+            at += 1
+        }
+    }
+    return found + if text.contains("w99999") { 1 } else { 0 }
+}
+
+fn table(rows: Int) -> Text {
+    var seed = 3
+    var out = ""
+    for i in 0..rows {
+        seed = next(seed)
+        out += intText(i) + "," + intText(seed / 65536) + ",name" + intText(seed % 100) + "," + intText(seed % 977) + "\n"
+    }
+    return out
+}
+
+fn readTable() -> Int {
+    var sum = 0
+    for line in table(50000).lines() {
+        let parts = line.split(",")
+        sum += parseInt(parts[1]).getOr(0) + parseInt(parts[3]).getOr(0) + parts[2].len
+    }
+    return sum
+}
+
+fn replacing() -> Int { return table(50000).replace(",name", " | ").replace("\n", "\r\n").len }
+
+fn letters() -> Int {
+    let text = table(50000)
+    return if text.upper().lower() == text { text.upper().indexOf("NAME7,") } else { 0 }
+}
+
+fn numbers() -> Int {
+    var seed = 9
+    var sum = 0
+    for i in 0..100000 {
+        seed = next(seed)
+        let x = toFloat(seed) / 1024.0 + 1.0
+        let text = floatText(x)
+        sum += text.len
+        if parseFloat(text).getOr(0.0) == x { sum += 1 }
+    }
+    return sum
+}
+
+fn sortTexts() -> Int {
+    var seed = 11
+    var words = emptyList<Text>()
+    for i in 0..100000 {
+        seed = next(seed)
+        words.push("n" + intText(seed))
+    }
+    let sorted = words.sorted()
+    return sorted[0].len + sorted[50000].len * 100 + parseInt(sorted[777].slice(1)).getOr(0)
+}
+
+fn sales(count: Int) -> List<Sale> {
+    var seed = 13
+    var all = emptyList<Sale>()
+    for i in 0..count {
+        seed = next(seed)
+        all.push(Sale { id: i, shop: seed / 65536 % 100, cents: seed % 10007, name: "sale" + intText(i % 50) })
+    }
+    return all
+}
+
+fn sortRecords() -> Int {
+    let sorted = sales(100000).sortedBy(s => s.cents)
+    return sorted[0].id + sorted[50000].id + sorted[99999].id
+}
+
+fn grouping() -> Int {
+    var totals = emptyMap<Text, Int>()
+    for s in sales(200000) { totals.getOr(s.name, 0) += s.cents }
+    var best = 0
+    for name in totals.keys().sorted() { best = (best * 7 + totals[name]) % 1000003 }
+    return best
+}
+
+fn pipeline() -> Int {
+    let all = sales(100000)
+    var sum = 0
+    for shop in 0..20 { sum += all.filter(s => s.shop == shop).map(s => s.cents * 2).sum() + all.count(s => s.cents > 5000 + shop) }
+    return sum
+}
+
+fn tokens(text: Text) -> List<Token> {
+    let data = text.asBytes()
+    var out = emptyList<Token>()
+    var i = 0
+    while i < data.len {
+        let c = data[i]
+        if c >= 48 && c <= 57 {
+            var value = 0
+            while i < data.len && data[i] >= 48 && data[i] <= 57 {
+                value = value * 10 + data[i] - 48
+                i += 1
+            }
+            out.push(Token.Number(value))
+        } else {
+            if c != 32 { out.push(Token.Sign(c)) }
+            i += 1
+        }
+    }
+    out.push(Token.End)
+    return out
+}
+
+fn calculate() -> Int {
+    var text = "1"
+    var seed = 17
+    for i in 0..100000 {
+        seed = next(seed)
+        text += if seed / 65536 % 3 == 0 { " * " } else if seed / 65536 % 3 == 1 { " + " } else { " - " }
+        text += intText(seed / 1024 % 100)
+    }
+    var sum = 0
+    var product = 0
+    var sign = 1
+    var multiply = false
+    for token in tokens(text) {
+        match token {
+            Number(value) { product = if multiply { product * value % 1000003 } else { sign * value } }
+            Sign(code) {
+                multiply = code == 42
+                if code != 42 {
+                    sum += product
+                    sign = if code == 45 { -1 } else { 1 }
+                }
+            }
+            End { sum += product }
+        }
+    }
+    return sum
+}
+
+fn grown(depth: Int, value: Int) -> Tree {
+    if depth == 0 { return Tree.Leaf(value) }
+    return Tree.Pair(grown(depth - 1, value * 2), grown(depth - 1, value * 2 + 1))
+}
+
+fn added(t: Tree) -> Int {
+    return match t {
+        Leaf(value) { value }
+        Pair(left, right) { added(left) + added(right) }
+    }
+}
+
+fn trees() -> Int {
+    var sum = 0
+    for i in 0..10 { sum += added(grown(15, i)) }
+    return sum
+}
+
+fn bytesWork() -> Int {
+    var data = bytes(1000000)
+    for i in 0..data.len { data[i] = (i * 7 + i / 256) % 256 }
+    var sum = 0
+    for b in data { if b >= 97 && b <= 122 { sum += 1 } else if b == 10 { sum += 3 } }
+    for i in 0..data.len { data[i] = bitXor(data[i], 90) }
+    for i in 0..data.len { sum = (sum * 31 + data[i]) % 1000003 }
+    return sum
+}
+
+fn paths() -> Int {
+    let n = 200
+    var cost = emptyList<Int>()
+    var seed = 19
+    for i in 0..n * n {
+        seed = next(seed)
+        cost.push(seed / 65536 % 9 + 1)
+    }
+    var best = filledList(n * n, 1000000000)
+    var heap = [Place { cost: 0, at: 0 }]
+    best[0] = 0
+    while heap.len > 0 {
+        let top = heap[0]
+        let last = heap[heap.len - 1]
+        heap.dropLast()
+        if heap.len > 0 {
+            var i = 0
+            var moving = true
+            while moving {
+                var child = 2 * i + 1
+                if child + 1 < heap.len && heap[child + 1].cost < heap[child].cost { child += 1 }
+                if child < heap.len && heap[child].cost < last.cost {
+                    heap[i] = heap[child]
+                    i = child
+                } else { moving = false }
+            }
+            heap[i] = last
+        }
+        if top.cost == best[top.at] {
+            for way in 0..4 {
+                let row = top.at / n + if way == 0 { 1 } else if way == 1 { -1 } else { 0 }
+                let column = top.at % n + if way == 2 { 1 } else if way == 3 { -1 } else { 0 }
+                if row >= 0 && row < n && column >= 0 && column < n {
+                    let at = row * n + column
+                    let total = top.cost + cost[at]
+                    if total < best[at] {
+                        best[at] = total
+                        heap.push(Place { cost: total, at: at })
+                        var i = heap.len - 1
+                        let entry = heap[i]
+                        while i > 0 && heap[(i - 1) / 2].cost > entry.cost {
+                            heap[i] = heap[(i - 1) / 2]
+                            i = (i - 1) / 2
+                        }
+                        heap[i] = entry
+                    }
+                }
+            }
+        }
+    }
+    return best[n * n - 1]
+}
+
+fn finding() -> Int {
+    var names = emptyList<Text>()
+    for i in 0..1000 { names.push("person number " + intText(i)) }
+    var sum = 0
+    for i in 0..2000 { sum += names.indexOf("person number " + intText(i * 7 % 1100)) }
+    return sum
+}
+
+fn characters() -> Int {
+    let text = "größer als 5 €, naïve façade — ".repeat(5000)
+    var out = emptyList<Text>()
+    for c in text.chars() { if c != " " { out.push(c) } }
+    return out.reversed().join("").len
+}
+
+fn files() -> Int uses files {
+    let path = "/dev/shm/areas.txt"
+    match writeFile(path, table(100000)) { Ok(_) {} Err(_reason) { return 0 } }
+    var sum = 0
+    for line in readText(path).getOr("").lines() { sum += line.len }
+    return sum
+}
+
+fn firstAbove(items: List<Int>, limit: Int) -> Option<Int> {
+    for x in items { if x > limit { return Some(x) } }
+    return None
+}
+
+fn options() -> Int {
+    let items = [3, 9, 27, 81, 243, 729]
+    var sum = 0
+    for i in 0..2000000 {
+        match firstAbove(items, i % 800) {
+            Some(x) { sum += x }
+            None { sum += 1 }
+        }
+    }
+    return sum
+}
+
+fn walking() -> Int {
+    var ages = emptyMap<Text, Int>()
+    for i in 0..100000 { ages.put("user" + intText(i * 17 % 100000), i) }
+    var sum = 0
+    for name in ages.keys() { sum = (sum * 3 + ages[name]) % 1000003 }
+    for age in ages.values() { sum += age % 3 }
+    return sum
+}
+
+const AREAS: List<Text> = ["calls", "matrix", "particles", "vectors", "grow", "middle", "life", "int-map", "text-map", "building", "searching", "read-table", "replacing", "letters", "numbers", "sort-texts", "sort-records", "grouping", "pipeline", "calculate", "trees", "bytes", "paths", "finding", "characters", "files", "options", "walking"]
+
+fn work(area: Text) -> Int uses files {
+    return match area {
+        "calls" { calls() }
+        "matrix" { matrix() }
+        "particles" { particles() }
+        "vectors" { vectors() }
+        "grow" { grow() }
+        "middle" { middle() }
+        "life" { life() }
+        "int-map" { intMap() }
+        "text-map" { textMap() }
+        "building" { building() }
+        "searching" { searching() }
+        "read-table" { readTable() }
+        "replacing" { replacing() }
+        "letters" { letters() }
+        "numbers" { numbers() }
+        "sort-texts" { sortTexts() }
+        "sort-records" { sortRecords() }
+        "grouping" { grouping() }
+        "pipeline" { pipeline() }
+        "calculate" { calculate() }
+        "trees" { trees() }
+        "bytes" { bytesWork() }
+        "paths" { paths() }
+        "finding" { finding() }
+        "characters" { characters() }
+        "files" { files() }
+        "options" { options() }
+        else { walking() }
+    }
+}
+
+fn main() uses console, clock, args, files {
+    for area in AREAS {
+        if argCount() == 0 || arg(0) == area {
+            var best = 1000000000000
+            var sum = 0
+            for round in 0..if argCount() > 1 { 1 } else { 5 } {
+                let start = monotonicNanos()
+                sum = work(area)
+                best = min(best, monotonicNanos() - start)
+            }
+            print(area + " " + (toFloat(best) / 1000000.0).fixed(3) + " " + intText(sum))
+        }
+    }
+}

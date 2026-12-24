@@ -1,0 +1,78 @@
+use compress
+use crypto
+
+record User {
+    id: Int
+    name: Text
+    mail: Text
+    tags: List<Text>
+}
+
+fn next(seed: Int) -> Int { return (seed * 1103515245 + 12345) % 2147483648 }
+
+fn users(count: Int) -> List<User> {
+    var seed = 42
+    var all: List<User> = []
+    for i in 0..count {
+        seed = next(seed)
+        all.push(User { id: i, name: "User " + intText(seed), mail: "user" + intText(i) + "@example.com", tags: ["red", "green", "blue"] })
+    }
+    return all
+}
+
+fn words(count: Int) -> Text {
+    var seed = 7
+    var text = ""
+    for i in 0..count {
+        seed = next(seed)
+        text += "w" + intText(seed / 65536 % 5000) + " "
+    }
+    return text
+}
+
+fn show(name: Text, start: Int, check: Int) uses clock, console {
+    print(name + " " + intText((monotonicNanos() - start) / 1000) + " " + intText(check))
+}
+
+fn main() uses clock, console {
+    let people = users(10000)
+    let doc = toJson(people)
+    let text = words(200000)
+    let block = bytes(1048576, 97)
+    for round in 0..5 {
+        var start = monotonicNanos()
+        show("write-json", start, toJson(people).len)
+
+        start = monotonicNanos()
+        match fromJson<List<User>>(doc) {
+            Ok(read) { show("read-json", start, read.sum(u => u.mail.len)) }
+            Err(reason) { print(reason) }
+        }
+
+        start = monotonicNanos()
+        var seen = emptyMap<Text, Int>()
+        for word in text.split(" ") { seen.getOr(word, 0) += 1 }
+        show("count-words", start, seen["w42"])
+
+        var numbers: List<Int> = []
+        var seed = 42
+        for i in 0..200000 {
+            seed = next(seed)
+            numbers.push(seed)
+        }
+        start = monotonicNanos()
+        numbers = numbers.sorted()
+        show("sort-numbers", start, numbers[1000])
+
+        var list = users(10000)
+        start = monotonicNanos()
+        list = list.sortedBy(u => u.name)
+        show("sort-records", start, list[1000].id)
+
+        start = monotonicNanos()
+        show("sha256", start, sha256(block)[0])
+
+        start = monotonicNanos()
+        show("gzip", start, compress("gzip", doc.asBytes()).len)
+    }
+}

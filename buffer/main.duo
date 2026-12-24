@@ -1,0 +1,12 @@
+fn main() uses args, console {
+    let n = parseInt(arg(0))?
+    let data = bytes(n, 65)
+    let prefix = data.take(16)
+    var sum = 0
+    var pos = 0
+    while pos < n {
+        sum += data[pos]
+        pos += 4096
+    }
+    print(sum + prefix[15])
+}

@@ -1,0 +1,8 @@
+fn main() uses args, console {
+    var name = arg(0)
+    if name == "-" {
+        let name = "guest"
+        print("new " + name)
+    }
+    print("Hello " + name)
+}

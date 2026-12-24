@@ -1,0 +1,20 @@
+fn main() {
+    let n = 20000000
+    var marks = bytes(n + 1, 1)
+    var i = 2
+    while i * i <= n {
+        if marks[i] == 1 {
+            var j = i * i
+            while j <= n {
+                marks[j] = 0
+                j += i
+            }
+        }
+        i += 1
+    }
+    var count = 0
+    for k in 2..n + 1 {
+        count += marks[k]
+    }
+    print(count)
+}

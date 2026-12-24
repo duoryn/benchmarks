@@ -1,0 +1,4 @@
+fn main() uses args, console {
+    let list = [10, 20, 30]
+    print(list[parseInt(arg(0))?])
+}

@@ -1,0 +1,8 @@
+fn greeting(name: Text) -> Text {
+    let secret = readText("/etc/hostname").getOr("")
+    return "Hello " + name + " " + intText(secret.len)
+}
+
+fn main() {
+    print(greeting("Ada"))
+}

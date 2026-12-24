@@ -1,0 +1,5 @@
+fn main() uses args, console {
+    var data = bytes(1, 0)
+    data[0] = parseInt(arg(0))?
+    print(data[0])
+}

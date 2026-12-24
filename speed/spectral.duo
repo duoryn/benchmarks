@@ -1,0 +1,40 @@
+use math
+
+fn part(i: Int, j: Int) -> Float { return 1.0 / toFloat((i + j) * (i + j + 1) / 2 + i + 1) }
+
+fn times(v: List<Float>) -> List<Float> {
+    var out = filledList(v.len, 0.0)
+    for i in 0..v.len {
+        var sum = 0.0
+        for j in 0..v.len { sum += part(i, j) * v[j] }
+        out[i] = sum
+    }
+    return out
+}
+
+fn timesTurned(v: List<Float>) -> List<Float> {
+    var out = filledList(v.len, 0.0)
+    for i in 0..v.len {
+        var sum = 0.0
+        for j in 0..v.len { sum += part(j, i) * v[j] }
+        out[i] = sum
+    }
+    return out
+}
+
+fn main() uses console {
+    let n = 2000
+    var u = filledList(n, 1.0)
+    var v = filledList(n, 0.0)
+    for i in 0..10 {
+        v = timesTurned(times(u))
+        u = timesTurned(times(v))
+    }
+    var uv = 0.0
+    var vv = 0.0
+    for i in 0..n {
+        uv += u[i] * v[i]
+        vv += v[i] * v[i]
+    }
+    print(sqrt(uv / vv).fixed(9))
+}

@@ -1,0 +1,6 @@
+record Order { id: Int, price: Int }
+
+fn main() {
+    let order = Order { id: 7 }
+    print(order.price)
+}

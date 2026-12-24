@@ -1,0 +1,12 @@
+.{
+    .name = .services,
+    .version = "0.0.0",
+    .fingerprint = 0x7332e16906249ccc,
+    .paths = .{""},
+    .dependencies = .{
+        .httpz = .{
+            .url = "git+https://github.com/karlseguin/http.zig#f9ee9988b066a57b8dc4721608792118ae9f9901",
+            .hash = "httpz-0.0.0-PNVzrMzmCQDHFmxiWh8u5GoGs7hdt9rvnE92QCQBZmNj",
+        },
+    },
+}

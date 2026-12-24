@@ -1,0 +1,4 @@
+fn main() uses files, console {
+    renameFile("/missing/new", "/missing/live")
+    print("published")
+}

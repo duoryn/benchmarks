@@ -1,0 +1,5 @@
+fn depth(n: Int) -> Int { return depth(n + 1) + 1 }
+
+fn main() {
+    print(depth(0))
+}
